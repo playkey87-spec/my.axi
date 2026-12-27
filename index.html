@@ -1,142 +1,94 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="AXI — персональный AI-ассистент. Общайтесь, управляйте голосом и поручайте сложные задачи автономному агенту AXENT.">
-  <title>AXI — Your AI, your control</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>AXUNOR AI</title>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
 </head>
 <body>
-  <div class="noise" aria-hidden="true"></div>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="AXI — главная">AXI<span>.</span></a>
-    <nav class="nav" id="nav">
-      <a href="#features">Возможности</a>
-      <a href="#modes">Режимы</a>
-      <a href="#about">О проекте</a>
-      <a href="#company">Разработчик</a>
-    </nav>
-    <a class="nav-cta" href="#download">Скачать <span>↗</span></a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i></button>
-  </header>
 
-  <main>
-    <section class="hero section" id="home">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="status-dot"></span> PERSONAL AI SYSTEM</div>
-        <h1>Больше, чем<br><em>ассистент.</em></h1>
-        <p class="hero-sub">Твой AI. Твои инструменты. Твой контроль.</p>
-        <p class="hero-description">AXI объединяет интеллектуальный чат, голосовое взаимодействие и автономное выполнение задач в одном приложении.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#download">Скачать AXI <span>↓</span></a>
-          <a class="button button-ghost" href="#modes">Изучить возможности <span>↘</span></a>
-        </div>
-        <div class="hero-meta"><span>DESIGNED FOR DESKTOP</span><b></b><span>AXI 2.0</span></div>
-      </div>
-      <div class="hero-visual reveal" aria-label="Абстрактный визуальный образ AXI">
-        <div class="orb-halo"></div>
-        <div class="orb">
-          <div class="orb-shine"></div>
-          <div class="orb-core"></div>
-        </div>
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="visual-label label-top"><span class="tiny-dot"></span> SYSTEM ONLINE</div>
-        <div class="visual-label label-bottom">INTELLIGENCE, IN MOTION <span>· 01</span></div>
-      </div>
-      <div class="scroll-hint"><span></span> SCROLL TO EXPLORE</div>
-    </section>
+<header class="header">
+  <a class="logo" href="#">✦ AXUNOR AI</a>
+  <nav>
+    <a href="#features">Возможности</a>
+    <a href="#modes">Продукты</a>
+    <a href="#download">Скачать</a>
+  </nav>
+  <button class="login-btn" id="loginBtn">Войти</button>
+</header>
 
-    <section class="intro section" id="about">
-      <div class="section-kicker">01 / CONCEPT</div>
-      <div class="intro-content reveal">
-        <h2>Один центр управления<br>для <em>твоих задач.</em></h2>
-        <p>AXI создан, чтобы стать связующим звеном между тобой и компьютером. От обычного вопроса до многоэтапной работы — выбирай подходящий режим и сохраняй контроль над процессом.</p>
-        <div class="company-line">
-          <span class="company-label">DEVELOPED BY</span>
-          <strong>Axion AI</strong>
-          <span class="company-separator"></span>
-          <a href="https://t.me/AXI_Assistant" target="_blank" rel="noopener noreferrer">Telegram <span>↗</span></a>
-        </div>
+<main>
+  <section class="hero">
+    <div class="orb">
+      <div class="eyes"><i></i><i></i></div>
+    </div>
+    <div class="hero-content">
+      <span class="tag">INTELLIGENCE BEYOND CHAT</span>
+      <h1>Твой ИИ.<br><span>Твои возможности.</span></h1>
+      <p>AXUNOR AI объединяет общение, голос, управление компьютером и автономных агентов в одном приложении.</p>
+      <div class="actions">
+        <a class="primary" href="#download">Начать</a>
+        <a class="secondary" href="#features">Узнать больше</a>
       </div>
-    </section>
-
-    <section class="modes section" id="modes">
-      <div class="section-heading reveal">
-        <div><div class="section-kicker">02 / THREE MODES</div><h2>Три режима.<br><em>Одна система.</em></h2></div>
-        <p>Каждый режим решает свой класс задач. Вместе они формируют единый рабочий процесс.</p>
-      </div>
-      <div class="mode-grid">
-        <article class="mode-card reveal">
-          <div class="mode-top"><span>01</span><span class="mode-icon">✳</span></div>
-          <div class="mode-art chat-art"><div class="chat-line short"></div><div class="chat-line"></div><div class="chat-line medium"></div><div class="chat-line reply"></div></div>
-          <h3>AXI Chat</h3>
-          <p>Полноценный AI-чат для вопросов, идей и повседневной работы. При необходимости ответы можно озвучивать.</p>
-          <div class="mode-foot">THINK · WRITE · CREATE</div>
-        </article>
-        <article class="mode-card reveal">
-          <div class="mode-top"><span>02</span><span class="mode-icon">◉</span></div>
-          <div class="mode-art assistant-art"><div class="mini-orb"></div><div class="voice-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-          <h3>AXI Assistant</h3>
-          <p>Компактный помощник поверх рабочего стола. Общайся текстом или голосом, не отвлекаясь от своих дел.</p>
-          <div class="mode-foot">LISTEN · SPEAK · ASSIST</div>
-        </article>
-        <article class="mode-card reveal">
-          <div class="mode-top"><span>03</span><span class="mode-icon">⌘</span></div>
-          <div class="mode-art agent-art"><div class="agent-node main-node">AX</div><div class="agent-node node-a">01</div><div class="agent-node node-b">02</div><div class="agent-node node-c">03</div><div class="agent-link link-a"></div><div class="agent-link link-b"></div><div class="agent-link link-c"></div></div>
-          <h3>AXENT</h3>
-          <p>Автономный агент для сложных задач: планирование шагов, работа с инструментами и контроль выполнения.</p>
-          <div class="mode-foot">PLAN · EXECUTE · VERIFY</div>
-        </article>
-      </div>
-    </section>
-
-    <section class="features section" id="features">
-      <div class="section-heading reveal">
-        <div><div class="section-kicker">03 / CAPABILITIES</div><h2>Создан для<br><em>реальной работы.</em></h2></div>
-        <p>Не набор разрозненных функций, а единая система с понятными режимами и управлением.</p>
-      </div>
-      <div class="feature-list">
-        <div class="feature-row reveal"><span class="feature-index">01</span><div><h3>Локальные и облачные модели</h3><p>Гибкий выбор AI-провайдера и модели под конкретную задачу.</p></div><span class="feature-mark">↗</span></div>
-        <div class="feature-row reveal"><span class="feature-index">02</span><div><h3>Голосовое взаимодействие</h3><p>Распознавание речи и озвучка ответов с поддержкой локальных и облачных движков.</p></div><span class="feature-mark">↗</span></div>
-        <div class="feature-row reveal"><span class="feature-index">03</span><div><h3>Инструменты и разрешения</h3><p>Выполнение действий с системой разрешений, журналированием и контролем пользователя.</p></div><span class="feature-mark">↗</span></div>
-        <div class="feature-row reveal"><span class="feature-index">04</span><div><h3>Единый рабочий процесс</h3><p>Переход от диалога к голосовому помощнику и агентным задачам внутри одной экосистемы.</p></div><span class="feature-mark">↗</span></div>
-      </div>
-    </section>
-
-    <section class="download section" id="download">
-      <div class="download-panel reveal">
-        <div class="download-glow"></div>
-        <div class="section-kicker">04 / GET AXI</div>
-        <h2>Твой следующий<br><em>инструмент.</em></h2>
-        <p>AXI готовится к публичному запуску. Загрузка станет доступна после завершения разработки и проверки стабильности.</p>
-        <button class="button button-disabled" disabled>Скоро доступно <span>⌁</span></button>
-        <div class="platforms"><span>WINDOWS</span><b></b><span>LINUX</span><b></b><span>VERSION 2.0</span></div>
-      </div>
-    </section>
-  </main>
-
-  <section class="company section" id="company">
-    <div class="company-card reveal">
-      <div>
-        <div class="section-kicker">05 / THE COMPANY</div>
-        <h2>Built by <em>Axion AI.</em></h2>
-        <p>Axion AI — команда, стоящая за разработкой AXI. Следи за проектом и связывайся с официальным представителем в Telegram.</p>
-      </div>
-      <a class="button button-primary company-telegram" href="https://t.me/AXI_Assistant" target="_blank" rel="noopener noreferrer">@AXI_Assistant <span>↗</span></a>
     </div>
   </section>
 
-  <footer class="footer">
-    <a class="brand" href="#home">AXI<span>.</span></a>
-    <span class="footer-note">DEVELOPED BY AXION AI</span>
-    <a class="footer-contact" href="https://t.me/AXI_Assistant" target="_blank" rel="noopener noreferrer">@AXI_Assistant ↗</a>
-    <span class="copyright">© <span id="year"></span> AXION AI</span>
-  </footer>
-  <script src="script.js"></script>
+  <section id="features">
+    <span class="tag">ВОЗМОЖНОСТИ</span>
+    <h2>Больше, чем чат.</h2>
+    <div class="grid">
+      <article><b>01</b><h3>Голос</h3><p>Общайся с искусственным интеллектом голосом и получай озвученные ответы.</p></article>
+      <article><b>02</b><h3>Зрение</h3><p>ИИ может анализировать содержимое экрана и помогать с текущими задачами.</p></article>
+      <article><b>03</b><h3>Управление</h3><p>Открытие программ, работа с инструментами и автоматизация.</p></article>
+      <article><b>04</b><h3>Память</h3><p>История разговоров и сохранение полезного контекста.</p></article>
+      <article><b>05</b><h3>Сценарии</h3><p>Создавай последовательности действий для повторяющихся задач.</p></article>
+      <article><b>06</b><h3>Расширения</h3><p>Подключай дополнительные инструменты и модели.</p></article>
+    </div>
+  </section>
+
+  <section id="modes">
+    <span class="tag">ЭКОСИСТЕМА</span>
+    <h2>Одна система. Разные роли.</h2>
+    <div class="grid modes">
+      <article><h3>AXI Chat</h3><p>Умный чат, текст, голос и анализ информации.</p></article>
+      <article><h3>AXI Assistant</h3><p>Анимированный помощник поверх рабочего стола.</p></article>
+      <article><h3>Axent</h3><p>Автономный агент для сложных многошаговых задач.</p></article>
+      <article><h3>Axray</h3><p>Функция управления курсором и взаимодействия с интерфейсом.</p></article>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <h2>Будущее начинается здесь.</h2>
+    <p>AXUNOR AI находится в разработке.</p>
+    <button class="primary" id="startBtn">Создать аккаунт / Войти</button>
+    <p id="accountStatus"></p>
+  </section>
+</main>
+
+<footer>
+  <span>✦ AXUNOR AI</span>
+  <span>© <span id="year"></span> Axunor AI</span>
+</footer>
+
+<dialog id="authDialog">
+  <button class="close" id="closeDialog">×</button>
+  <div class="dialog-content">
+    <h2 id="authTitle">Вход в AXUNOR</h2>
+    <p id="authDescription">Используй Telegram для входа в аккаунт.</p>
+    <button id="telegramBtn" class="telegram">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 6.8-1.6 7.5c-.1.5-.4.6-.8.4l-2.5-1.8-1.1 1c-.1.1-.2.2-.5.2l.2-2.6 4.7-4.3c.2-.2-.1-.3-.3-.1l-5.8 3.6-2.5-.8c-.5-.2-.5-.5.1-.7l9.8-3.8c.5-.2.9.1.7.4z"/>
+      </svg>
+      Продолжить через Telegram
+    </button>
+    <div id="profile" hidden></div>
+    <button id="logoutBtn" class="secondary" hidden>Выйти из аккаунта</button>
+    <p id="authError" class="error"></p>
+  </div>
+</dialog>
+
 </body>
 </html>
