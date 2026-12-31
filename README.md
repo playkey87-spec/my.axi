@@ -1,2 +1,1 @@
-# my.axi
-сайт
+Upload this archive contents to repository root, replacing old project files. GitHub Pages source: GitHub Actions. Static site is in public-site/. No npm build needed. Replace placeholder release text only when real download URL exists.
