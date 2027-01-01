@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>Axunor Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090909;
+      --panel: #111111;
+      --panel2: #151515;
+      --panel3: #1b1b1b;
+      --border: #262626;
+      --text: #f3f3f3;
+      --muted: #858585;
+      --soft: #b7b7b7;
+      --accent: #e8e8e8;
+      --green: #70d6a0;
+      --red: #ef7777;
+      --yellow: #e5c477;
+      --radius: 15px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+      font-size: 13px;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    .login-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #202020 0%, transparent 48%),
+        var(--bg);
+    }
+    .login-card {
+      width: min(100%, 390px);
+      padding: 32px;
+      background: #111;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 25px 90px #0008;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    .brand-mark {
+      width: 39px;
+      height: 39px;
+      border: 1px solid #444;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      background: linear-gradient(145deg,#242424,#101010);
+    }
+    .brand-name { font-size: 16px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    h1 { font-size: 23px; letter-spacing: -.8px; margin: 0 0 8px; }
+    .login-desc { color: var(--muted); line-height: 1.6; margin-bottom: 25px; }
+    .field { margin: 15px 0; }
+    .field label {
+      display: block;
+      color: var(--soft);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: #090909;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 13px;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: #777;
+    }
+    .primary-btn, .secondary-btn, .danger-btn {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 11px 15px;
+      font-weight: 650;
+      transition: .15s ease;
+    }
+    .primary-btn { background: #ededed; color: #111; }
+    .primary-btn:hover { background: white; }
+    .secondary-btn { background: #1b1b1b; border-color: #303030; color: var(--text); }
+    .secondary-btn:hover { background: #252525; }
+    .danger-btn { background: #321919; color: #ffaaaa; border-color: #512525; }
+    .danger-btn:hover { background: #482020; }
+    .full { width: 100%; }
+    .login-error { color: var(--red); margin-top: 13px; line-height: 1.5; }
+
+    .app { min-height: 100vh; }
+    .sidebar {
+      width: 235px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      background: #0d0d0d;
+      border-right: 1px solid var(--border);
+      padding: 23px 15px;
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+    .sidebar .brand { padding: 0 7px; margin-bottom: 38px; }
+    .nav-label {
+      color: #626262;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      padding: 0 10px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .nav { display: grid; gap: 5px; }
+    .nav button {
+      text-align: left;
+      color: #969696;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .nav button:hover { color: white; background: #171717; }
+    .nav button.active {
+      color: white;
+      background: #1a1a1a;
+      border-color: #292929;
+    }
+    .nav-icon { width: 18px; text-align: center; color: #aaa; font-size: 15px; }
+    .sidebar-bottom { margin-top: auto; }
+    .connection {
+      border: 1px solid var(--border);
+      background: #121212;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 0 3px 14px;
+    }
+    .connection-line { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .connection small { display: block; color: var(--muted); margin: 7px 0 0 15px; font-size: 10px; }
+    .account {
+      border-top: 1px solid var(--border);
+      padding: 15px 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: #242424; display: grid; place-items: center;
+      font-weight: 700; color: #ddd;
+    }
+    .account-info { min-width: 0; flex: 1; }
+    .account-email { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .account-role { color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .logout {
+      background: none; border: 0; color: #888; font-size: 16px; padding: 5px;
+    }
+    .logout:hover { color: white; }
+
+    .main { margin-left: 235px; min-height: 100vh; }
+    .topbar {
+      height: 68px;
+      padding: 0 34px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #090909ed;
+      backdrop-filter: blur(15px);
+      z-index: 4;
+    }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: #eee; font-weight: 600; }
+    .top-right { display: flex; align-items: center; gap: 12px; }
+    .time-label { color: var(--muted); font-size: 11px; }
+    .refresh-btn {
+      border: 1px solid var(--border); background: #141414;
+      color: #ccc; padding: 8px 11px; border-radius: 8px;
+    }
+    .refresh-btn:hover { background: #222; }
+    .content { max-width: 1400px; margin: auto; padding: 32px 34px 60px; }
+    .page-heading {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 20px; margin-bottom: 26px;
+    }
+    .page-heading h1 { font-size: 25px; margin: 0 0 7px; }
+    .page-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 13px;
+      margin-bottom: 23px;
+    }
+    .stat-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg,#151515,#101010);
+      padding: 18px;
+      min-height: 120px;
+    }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-name { color: var(--muted); font-size: 11px; }
+    .stat-symbol {
+      width: 29px; height: 29px; border-radius: 8px;
+      display: grid; place-items: center; background: #222; color: #ccc;
+    }
+    .stat-value { font-size: 27px; font-weight: 700; letter-spacing: -1px; margin-top: 15px; }
+    .stat-foot { color: #777; font-size: 10px; margin-top: 5px; }
+
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .panel-head {
+      min-height: 58px; padding: 15px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 13px; font-weight: 650; }
+    .panel-subtitle { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .panel-body { padding: 18px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th {
+      color: #777; font-size: 10px; text-align: left;
+      font-weight: 600; padding: 12px 15px;
+      background: #121212; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      color: #c9c9c9; padding: 14px 15px;
+      border-bottom: 1px solid #202020; font-size: 11px;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #ffffff05; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 8px; border-radius: 6px;
+      font-size: 10px; white-space: nowrap;
+      background: #222; color: #bbb;
+    }
+    .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .status.paid, .status.approved, .status.active { color: var(--green); background: #14251c; }
+    .status.pending, .status.processing { color: var(--yellow); background: #292315; }
+    .status.rejected, .status.failed, .status.refunded { color: var(--red); background: #2b1717; }
+    .toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .search {
+      background: #0b0b0b; border: 1px solid var(--border);
+      border-radius: 8px; color: white; padding: 9px 11px;
+      min-width: 190px; outline: none;
+    }
+    .search:focus { border-color: #666; }
+    .small-btn { padding: 7px 10px; font-size: 10px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .empty { padding: 35px 15px; text-align: center; color: var(--muted); }
+    .empty strong { color: #ccc; display: block; margin-bottom: 6px; }
+    .loading { color: var(--muted); padding: 24px; text-align: center; }
+    .notice {
+      padding: 13px 15px; border-radius: 9px;
+      background: #171717; border: 1px solid #2a2a2a;
+      color: #aaa; font-size: 11px; line-height: 1.6;
+      margin-bottom: 18px;
+    }
+    .notice.warning { border-color: #4a3b20; background: #211b11; color: #d7bd85; }
+    .notice strong { color: #eee; }
+    .model-grid { display: grid; gap: 12px; }
+    .model-card {
+      border: 1px solid var(--border); border-radius: 12px;
+      background: #121212; padding: 17px;
+    }
+    .model-top { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
+    .model-name { font-weight: 650; font-size: 12px; overflow-wrap: anywhere; }
+    .model-meta { color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .model-settings {
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .model-settings .field { margin: 0; }
+    .toggle {
+      width: 37px; height: 21px; border-radius: 20px;
+      background: #333; border: 0; padding: 3px;
+      display: flex; align-items: center; transition: .15s;
+    }
+    .toggle span { width: 15px; height: 15px; border-radius: 50%; background: #aaa; transition: .15s; }
+    .toggle.on { background: #397b59; }
+    .toggle.on span { transform: translateX(16px); background: white; }
+    .model-save { margin-top: 13px; display: flex; justify-content: flex-end; }
+    .toast {
+      position: fixed; right: 22px; bottom: 22px; z-index: 20;
+      background: #1c1c1c; border: 1px solid #3a3a3a;
+      color: #eee; padding: 13px 16px; border-radius: 10px;
+      box-shadow: 0 10px 40px #0008; max-width: min(390px,calc(100vw - 40px));
+      line-height: 1.5;
+    }
+    .toast.error { border-color: #6b3333; }
+    .mobile-menu { display: none; }
+
+    @media (max-width: 1050px) {
+      .stats-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .content { padding: 26px 22px 50px; }
+      .topbar { padding: 0 22px; }
+    }
+    @media (max-width: 700px) {
+      .sidebar { width: 100%; height: auto; inset: auto 0 0 0; top: auto; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--border); background: #101010f5; backdrop-filter: blur(15px); }
+      .sidebar .brand, .sidebar .nav-label, .sidebar-bottom { display: none; }
+      .nav { display: flex; justify-content: space-around; gap: 2px; }
+      .nav button { flex: 1; justify-content: center; flex-direction: column; gap: 4px; padding: 8px 3px; font-size: 9px; }
+      .nav-icon { font-size: 16px; }
+      .main { margin-left: 0; padding-bottom: 70px; }
+      .topbar { height: 57px; padding: 0 15px; }
+      .content { padding: 22px 14px 35px; }
+      .page-heading h1 { font-size: 22px; }
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 13px; min-height: 108px; }
+      .stat-value { font-size: 23px; }
+      .stat-name { font-size: 10px; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .toolbar { width: 100%; }
+      .search { min-width: 0; flex: 1; width: 100%; }
+      .model-settings { grid-template-columns: 1fr 1fr; }
+      .time-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">AX</div>
+        <div>
+          <div class="brand-name">Axunor Control</div>
+          <div class="brand-sub">Administration panel</div>
+        </div>
+      </div>
+      <h1>Вход в систему</h1>
+      <div class="login-desc">Авторизуйтесь с помощью учётной записи Axunor.</div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">Электронная почта</label>
+          <input id="email" type="email" autocomplete="username" required placeholder="admin@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="Ваш пароль">
+        </div>
+        <button id="loginButton" class="primary-btn full" type="submit">Войти в панель</button>
+        <div id="loginError" class="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AX</div>
+        <div>
+          <div class="brand-name">Axunor Control</div>
+          <div class="brand-sub">Administration panel</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Управление</div>
+      <nav class="nav">
+        <button class="active" data-page="overview"><span class="nav-icon">◫</span>Обзор</button>
+        <button data-page="orders"><span class="nav-icon">▤</span>Платежи</button>
+        <button data-page="refunds"><span class="nav-icon">↶</span>Возвраты</button>
+        <button data-page="users"><span class="nav-icon">♙</span>Пользователи</button>
+        <button data-page="models"><span class="nav-icon">◇</span>Модели</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection">
+          <div class="connection-line"><span class="dot"></span>Backend подключён</div>
+          <small>Supabase · Axunor API</small>
+        </div>
+        <div class="account">
+          <div class="avatar" id="accountAvatar">A</div>
+          <div class="account-info">
+            <div class="account-email" id="accountEmail">Загрузка...</div>
+            <div class="account-role">Administrator</div>
+          </div>
+          <button class="logout" id="logoutButton" title="Выйти">↪</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">Axunor <span class="muted">/</span> <strong id="breadcrumb">Обзор</strong></div>
+        <div class="top-right">
+          <span class="time-label" id="lastUpdated">Данные ещё не загружены</span>
+          <button class="refresh-btn" id="refreshButton">↻ Обновить</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="section active" id="page-overview">
+          <div class="page-heading">
+            <div>
+              <h1>Обзор системы</h1>
+              <p>Основные показатели Axunor AI в реальном времени.</p>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-name">Всего пользователей</span><span class="stat-symbol">♙</span></div>
+              <div class="stat-value" id="statUsers">—</div>
+              <div class="stat-foot">Зарегистрированные аккаунты</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-name">Активный Premium</span><span class="stat-symbol">◇</span></div>
+              <div class="stat-value" id="statPremium">—</div>
+              <div class="stat-foot">Действующие подписки</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-name">Оплаченные заказы</span><span class="stat-symbol">▤</span></div>
+              <div class="stat-value" id="statOrders">—</div>
+              <div class="stat-foot">За вычетом оформленных возвратов</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-name">Чистые Stars</span><span class="stat-symbol">★</span></div>
+              <div class="stat-value" id="statStars">—</div>
+              <div class="stat-foot">Telegram Stars после возвратов</div>
+            </div>
+          </div>
+
+          <div class="notice">
+            <strong>Состояние облачных провайдеров.</strong>
+            Управление провайдерами ещё не подключено к Axunor Control. Здесь отображаются только данные, которые уже предоставляет сервер.
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Последние платежи</div>
+                <div class="panel-subtitle">Последние операции Telegram Stars</div>
+              </div>
+              <button class="secondary-btn small-btn" data-goto="orders">Все платежи →</button>
+            </div>
+            <div id="overviewOrders" class="table-wrap">
+              <div class="loading">Загрузка платежей...</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="page-orders">
+          <div class="page-heading">
+            <div>
+              <h1>Платежи</h1>
+              <p>История заказов и платежей Telegram Stars.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Все операции</div>
+              <div class="toolbar">
+                <input class="search" id="ordersSearch" placeholder="Поиск по email или ID...">
+              </div>
+            </div>
+            <div id="ordersTable" class="table-wrap"><div class="loading">Загрузка...</div></div>
+          </div>
+        </section>
+
+        <section class="section" id="page-refunds">
+          <div class="page-heading">
+            <div>
+              <h1>Возвраты</h1>
+              <p>Заявки пользователей на возврат Telegram Stars.</p>
+            </div>
+          </div>
+          <div class="notice warning">
+            <strong>Внимание.</strong> Одобрение выполняет реальный возврат через Telegram. После успешного подтверждения Telegram подписка Premium будет синхронизирована с Axunor. Не одобряйте заявку, пока не проверили её.
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Заявки на возврат</div>
+              <span class="muted" id="refundCount"></span>
+            </div>
+            <div id="refundsTable" class="table-wrap"><div class="loading">Загрузка...</div></div>
+          </div>
+        </section>
+
+        <section class="section" id="page-users">
+          <div class="page-heading">
+            <div>
+              <h1>Пользователи</h1>
+              <p>Аккаунты, тарифы и сроки действия Premium.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">База пользователей</div>
+              <input class="search" id="usersSearch" placeholder="Поиск пользователя...">
+            </div>
+            <div id="usersTable" class="table-wrap"><div class="loading">Загрузка...</div></div>
+          </div>
+        </section>
+
+        <section class="section" id="page-models">
+          <div class="page-heading">
+            <div>
+              <h1>AI-модели</h1>
+              <p>Настройки доступности моделей и дневных лимитов.</p>
+            </div>
+          </div>
+          <div class="notice">
+            Изменения сохраняются на сервере. Здесь доступны модели из таблицы маршрутизации Axunor. Настройки провайдеров и их секретные ключи в браузер не передаются.
+          </div>
+          <div id="modelsList" class="model-grid"><div class="loading">Загрузка моделей...</div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const SUPABASE_URL = "https://abgqxhrqouifxyreiksc.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_TBryOBzUw1oDcMMKFxLV8Q_uSHKYjuG";
+
+      const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+
+      const $ = id => document.getElementById(id);
+      const state = {
+        page: "overview",
+        orders: [],
+        users: [],
+        refunds: [],
+        models: [],
+        stats: null,
+        busy: false
+      };
+
+      const pageNames = {
+        overview: "Обзор",
+        orders: "Платежи",
+        refunds: "Возвраты",
+        users: "Пользователи",
+        models: "Модели"
+      };
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]);
+      }
+
+      function number(value) {
+        const n = Number(value ?? 0);
+        return Number.isFinite(n) ? n.toLocaleString("ru-RU") : "0";
+      }
+
+      function date(value) {
+        if (!value) return "—";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return "—";
+        return d.toLocaleString("ru-RU", {
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit"
+        });
+      }
+
+      function shortId(value) {
+        if (!value) return "—";
+        const s = String(value);
+        return s.length > 15 ? s.slice(0, 8) + "…" + s.slice(-4) : s;
+      }
+
+      function statusClass(value) {
+        const s = String(value ?? "").toLowerCase();
+        if (["paid", "approved", "active", "success"].includes(s)) return "paid";
+        if (["pending", "processing", "open"].includes(s)) return "pending";
+        if (["rejected", "failed", "refunded", "cancelled"].includes(s)) return "failed";
+        return "";
+      }
+
+      function statusLabel(value) {
+        const labels = {
+          paid: "Оплачен",
+          pending: "Ожидает",
+          processing: "В обработке",
+          approved: "Одобрен",
+          rejected: "Отклонён",
+          failed: "Ошибка",
+          refunded: "Возвращён",
+          cancelled: "Отменён",
+          active: "Активен",
+          free: "Free",
+          premium: "Premium"
+        };
+        const key = String(value ?? "").toLowerCase();
+        return labels[key] || value || "Неизвестно";
+      }
+
+      function showToast(message, error = false) {
+        const el = $("toast");
+        el.textContent = message;
+        el.classList.toggle("error", error);
+        el.classList.remove("hidden");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => el.classList.add("hidden"), 4200);
+      }
+
+      function friendlyError(error) {
+        const raw = error?.message || String(error || "Неизвестная ошибка");
+        if (/invalid login credentials/i.test(raw)) return "Неверная почта или пароль.";
+        if (/email not confirmed/i.test(raw)) return "Почта аккаунта не подтверждена.";
+        if (/failed to fetch|networkerror/i.test(raw)) return "Не удалось подключиться к серверу. Проверьте интернет.";
+        return raw;
+      }
+
+      async function api(action, extra = {}) {
+        const { data, error } = await supabase.functions.invoke("axi-control-api", {
+          body: { action, ...extra }
+        });
+
+        if (error) {
+          let details = error.message || "Ошибка запроса";
+          try {
+            if (error.context && typeof error.context.json === "function") {
+              const body = await error.context.json();
+              if (body?.error) details = body.error;
+            }
+          } catch (_) {}
+          throw new Error(details);
+        }
+        if (!data || data.ok !== true) {
+          throw new Error(data?.error || "Сервер вернул неизвестную ошибку");
+        }
+        return data;
+      }
+
+      function showLogin() {
+        $("loginScreen").classList.remove("hidden");
+        $("app").classList.add("hidden");
+      }
+
+      function showApp(user) {
+        $("loginScreen").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        const email = user?.email || "Administrator";
+        $("accountEmail").textContent = email;
+        $("accountAvatar").textContent = email.charAt(0).toUpperCase();
+      }
+
+      async function loadPage(page = state.page) {
+        if (state.busy) return;
+        state.busy = true;
+        $("refreshButton").disabled = true;
+
+        try {
+          if (page === "overview") {
+            const [overview, orders] = await Promise.all([
+              api("overview"),
+              api("orders")
+            ]);
+            state.stats = overview.stats || {};
+            state.orders = Array.isArray(orders.orders) ? orders.orders : [];
+            renderOverview();
+          } else if (page === "orders") {
+            const result = await api("orders");
+            state.orders = Array.isArray(result.orders) ? result.orders : [];
+            renderOrders();
+          } else if (page === "refunds") {
+            const result = await api("refund_requests");
+            state.refunds = Array.isArray(result.requests) ? result.requests : [];
+            renderRefunds();
+          } else if (page === "users") {
+            const result = await api("users");
+            state.users = Array.isArray(result.users) ? result.users : [];
+            renderUsers();
+          } else if (page === "models") {
+            const result = await api("models");
+            state.models = Array.isArray(result.models) ? result.models : [];
+            renderModels();
+          }
+          $("lastUpdated").textContent = "Обновлено: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"});
+        } catch (error) {
+          showToast(friendlyError(error), true);
+          const target = {
+            overview: "overviewOrders",
+            orders: "ordersTable",
+            refunds: "refundsTable",
+            users: "usersTable",
+            models: "modelsList"
+          }[page];
+          if (target && $(target).querySelector(".loading")) {
+            $(target).innerHTML = `<div class="empty"><strong>Не удалось загрузить данные</strong>${escapeHTML(friendlyError(error))}</div>`;
+          }
+        } finally {
+          state.busy = false;
+          $("refreshButton").disabled = false;
+        }
+      }
+
+      function renderOverview() {
+        const s = state.stats || {};
+        $("statUsers").textContent = number(s.users);
+        $("statPremium").textContent = number(s.premium);
+        $("statOrders").textContent = number(s.orders);
+        $("statStars").textContent = number(s.stars);
+
+        const rows = state.orders.slice(0, 6);
+        $("overviewOrders").innerHTML = rows.length ? `
+          <table>
+            <thead><tr><th>ПОЛЬЗОВАТЕЛЬ</th><th>СУММА</th><th>СТАТУС</th><th>ДАТА</th></tr></thead>
+            <tbody>${rows.map(o => `
+              <tr>
+                <td>${escapeHTML(o.email || shortId(o.user_id))}</td>
+                <td>${number(o.stars)} ★</td>
+                <td><span class="status ${statusClass(o.status)}">${escapeHTML(statusLabel(o.status))}</span></td>
+                <td>${date(o.created_at)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>` : `<div class="empty"><strong>Платежей пока нет</strong>Когда появятся операции, они будут отображаться здесь.</div>`;
+      }
+
+      function renderOrders() {
+        const query = ($("ordersSearch").value || "").trim().toLowerCase();
+        const rows = state.orders.filter(o =>
+          [o.email, o.id, o.user_id, o.status].some(v => String(v ?? "").toLowerCase().includes(query))
+        );
+        $("ordersTable").innerHTML = rows.length ? `
+          <table>
+            <thead><tr>
+              <th>ЗАКАЗ</th><th>ПОЛЬЗОВАТЕЛЬ</th><th>STARS</th>
+              <th>СТАТУС</th><th>РЕЖИМ</th><th>СОЗДАН</th><th>ОПЛАЧЕН</th>
+            </tr></thead>
+            <tbody>${rows.map(o => `
+              <tr>
+                <td class="mono">${escapeHTML(shortId(o.id))}</td>
+                <td>${escapeHTML(o.email || shortId(o.user_id))}</td>
+                <td>${number(o.stars)} ★</td>
+                <td><span class="status ${statusClass(o.status)}">${escapeHTML(statusLabel(o.status))}</span></td>
+                <td>${escapeHTML(o.payment_mode || "—")}</td>
+                <td>${date(o.created_at)}</td>
+                <td>${date(o.paid_at)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>` : `<div class="empty"><strong>Ничего не найдено</strong>Платежи по этому запросу отсутствуют.</div>`;
+      }
+
+      function renderRefunds() {
+        const rows = state.refunds;
+        const open = rows.filter(r => ["pending", "open"].includes(String(r.status).toLowerCase())).length;
+        $("refundCount").textContent = `${open} ожидают решения`;
+        $("refundsTable").innerHTML = rows.length ? `
+          <table>
+            <thead><tr>
+              <th>ЗАЯВКА</th><th>ПОЛЬЗОВАТЕЛЬ</th><th>СУММА</th>
+              <th>ПРИЧИНА</th><th>СТАТУС</th><th>ДАТА</th><th>ДЕЙСТВИЯ</th>
+            </tr></thead>
+            <tbody>${rows.map(r => {
+              const pending = ["pending", "open"].includes(String(r.status).toLowerCase());
+              return `
+                <tr>
+                  <td class="mono">${escapeHTML(shortId(r.id))}</td>
+                  <td>${escapeHTML(r.email || shortId(r.user_id))}</td>
+                  <td>${number(r.stars)} ★</td>
+                  <td style="max-width:220px;white-space:normal">${escapeHTML(r.reason || "Причина не указана")}</td>
+                  <td><span class="status ${statusClass(r.status)}">${escapeHTML(statusLabel(r.status))}</span></td>
+                  <td>${date(r.created_at)}</td>
+                  <td>${pending ? `
+                    <div class="actions">
+                      <button class="primary-btn small-btn" data-approve="${escapeHTML(r.id)}">Одобрить</button>
+                      <button class="danger-btn small-btn" data-reject="${escapeHTML(r.id)}">Отклонить</button>
+                    </div>` : `<span class="muted">${escapeHTML(r.admin_note || "Решение принято")}</span>`}
+                  </td>
+                </tr>`;
+            }).join("")}</tbody>
+          </table>` : `<div class="empty"><strong>Заявок пока нет</strong>Новые запросы на возврат появятся здесь.</div>`;
+      }
+
+      function renderUsers() {
+        const query = ($("usersSearch").value || "").trim().toLowerCase();
+        const rows = state.users.filter(u =>
+          [u.email, u.user_id, u.plan].some(v => String(v ?? "").toLowerCase().includes(query))
+        );
+        $("usersTable").innerHTML = rows.length ? `
+          <table>
+            <thead><tr>
+              <th>ПОЛЬЗОВАТЕЛЬ</th><th>АККАУНТ ID</th><th>ТАРИФ</th>
+              <th>ДНЕВНОЙ ЛИМИТ</th><th>PREMIUM ДО</th><th>РЕГИСТРАЦИЯ</th><th>ПОСЛЕДНИЙ ВХОД</th>
+            </tr></thead>
+            <tbody>${rows.map(u => `
+              <tr>
+                <td>${escapeHTML(u.email || "Без email")}</td>
+                <td class="mono">${escapeHTML(shortId(u.user_id))}</td>
+                <td><span class="status ${String(u.plan).toLowerCase() === "premium" ? "active" : ""}">${escapeHTML(statusLabel(u.plan))}</span></td>
+                <td>${number(u.daily_limit)}</td>
+                <td>${date(u.premium_until)}</td>
+                <td>${date(u.created_at)}</td>
+                <td>${date(u.last_sign_in_at)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>` : `<div class="empty"><strong>Пользователи не найдены</strong>Попробуйте изменить поисковый запрос.</div>`;
+      }
+
+      function renderModels() {
+        $("modelsList").innerHTML = state.models.length ? state.models.map((m, index) => `
+          <div class="model-card" data-model-index="${index}">
+            <div class="model-top">
+              <div>
+                <div class="model-name">${escapeHTML(m.model)}</div>
+                <div class="model-meta">${m.strong ? "Основная / сильная модель" : "Стандартная модель"}</div>
+              </div>
+              <button class="toggle ${m.enabled ? "on" : ""}" data-toggle="${index}" aria-label="Переключить модель"><span></span></button>
+            </div>
+            <div class="model-settings">
+              <div class="field">
+                <label>Запросов в день</label>
+                <input type="number" min="1" max="100000" data-requests="${index}" value="${Number(m.daily_requests) || 1}">
+              </div>
+              <div class="field">
+                <label>Дневной бюджет</label>
+                <input type="number" min="1" max="10000000" data-budget="${index}" value="${Number(m.daily_budget) || 1}">
+              </div>
+            </div>
+            <div class="model-save">
+              <button class="secondary-btn small-btn" data-save-model="${index}">Сохранить настройки</button>
+            </div>
+          </div>`).join("") : `<div class="empty"><strong>Модели не найдены</strong>Сервер пока не вернул список моделей.</div>`;
+      }
+
+      function navigate(page) {
+        if (!pageNames[page]) return;
+        state.page = page;
+        document.querySelectorAll(".section").forEach(el => el.classList.remove("active"));
+        $("page-" + page).classList.add("active");
+        document.querySelectorAll(".nav button").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+        $("breadcrumb").textContent = pageNames[page];
+        loadPage(page);
+      }
+
+      async function approveRefund(id) {
+        const item = state.refunds.find(r => String(r.id) === String(id));
+        if (!item) return;
+        const who = item.email || shortId(item.user_id);
+        const confirmed = confirm(
+          `Подтвердить реальный возврат ${number(item.stars)} Telegram Stars?\n\nПользователь: ${who}\n\n` +
+          "После подтверждения Telegram выполнит возврат. Отменить его через эту панель будет нельзя."
+        );
+        if (!confirmed) return;
+
+        try {
+          showToast("Отправляем запрос на возврат в Telegram...");
+          await api("refund_approve", { request_id: id });
+          showToast("Telegram подтвердил возврат. Данные обновлены.");
+          await loadPage("refunds");
+        } catch (error) {
+          showToast("Возврат не подтверждён: " + friendlyError(error), true);
+        }
+      }
+
+      async function rejectRefund(id) {
+        const note = prompt("Укажите причину отклонения заявки:");
+        if (note === null) return;
+        if (note.trim().length < 2) {
+          showToast("Укажите причину длиной не менее двух символов.", true);
+          return;
+        }
+        try {
+          await api("refund_reject", { request_id: id, note: note.trim() });
+          showToast("Заявка отклонена.");
+          await loadPage("refunds");
+        } catch (error) {
+          showToast("Не удалось отклонить заявку: " + friendlyError(error), true);
+        }
+      }
+
+      async function saveModel(index) {
+        const model = state.models[index];
+        if (!model) return;
+        const requests = Number(document.querySelector(`[data-requests="${index}"]`).value);
+        const budget = Number(document.querySelector(`[data-budget="${index}"]`).value);
+
+        if (!Number.isInteger(requests) || requests < 1 || requests > 100000 ||
+            !Number.isInteger(budget) || budget < 1 || budget > 10000000) {
+          showToast("Проверьте значения лимитов.", true);
+          return;
+        }
+        try {
+          await api("model_update", {
+            model: model.model,
+            enabled: Boolean(model.enabled),
+            daily_requests: requests,
+            daily_budget: budget
+          });
+          model.daily_requests = requests;
+          model.daily_budget = budget;
+          showToast("Настройки модели сохранены.");
+        } catch (error) {
+          showToast("Не удалось сохранить модель: " + friendlyError(error), true);
+        }
+      }
+
+      $("loginForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        $("loginError").textContent = "";
+        $("loginButton").disabled = true;
+        $("loginButton").textContent = "Выполняется вход...";
+        try {
+          const { error } = await supabase.auth.signInWithPassword({
+            email: $("email").value.trim(),
+            password: $("password").value
+          });
+          if (error) throw error;
+          const { data } = await supabase.auth.getSession();
+          if (!data.session) throw new Error("Сессия не создана.");
+          await verifyAdminAndStart(data.session.user);
+        } catch (error) {
+          $("loginError").textContent = friendlyError(error);
+        } finally {
+          $("loginButton").disabled = false;
+          $("loginButton").textContent = "Войти в панель";
+        }
+      });
+
+      async function verifyAdminAndStart(user) {
+        try {
+          // Проверяем доступ через реальный серверный API.
+          await api("overview");
+          showApp(user);
+          navigate("overview");
+        } catch (error) {
+          await supabase.auth.signOut();
+          showLogin();
+          $("loginError").textContent =
+            error.message === "admin_access_required"
+              ? "У этой учётной записи нет прав администратора."
+              : "Не удалось проверить доступ: " + friendlyError(error);
+        }
+      }
+
+      $("logoutButton").addEventListener("click", async () => {
+        await supabase.auth.signOut();
+        showLogin();
+      });
+
+      $("refreshButton").addEventListener("click", () => loadPage());
+
+      document.querySelectorAll(".nav button").forEach(button => {
+        button.addEventListener("click", () => navigate(button.dataset.page));
+      });
+
+      document.querySelectorAll("[data-goto]").forEach(button => {
+        button.addEventListener("click", () => navigate(button.dataset.goto));
+      });
+
+      $("ordersSearch").addEventListener("input", renderOrders);
+      $("usersSearch").addEventListener("input", renderUsers);
+
+      document.addEventListener("click", event => {
+        const approve = event.target.closest("[data-approve]");
+        const reject = event.target.closest("[data-reject]");
+        const save = event.target.closest("[data-save-model]");
+        const toggle = event.target.closest("[data-toggle]");
+
+        if (approve) approveRefund(approve.dataset.approve);
+        if (reject) rejectRefund(reject.dataset.reject);
+        if (save) saveModel(Number(save.dataset.saveModel));
+
+        if (toggle) {
+          const index = Number(toggle.dataset.toggle);
+          const model = state.models[index];
+          if (!model) return;
+          model.enabled = !model.enabled;
+          toggle.classList.toggle("on", model.enabled);
+        }
+      });
+
+      async function initialize() {
+        const { data, error } = await supabase.auth.getSession();
+        if (error || !data.session) {
+          showLogin();
+          return;
+        }
+        await verifyAdminAndStart(data.session.user);
+      }
+
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT" || !session) showLogin();
+      });
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>
