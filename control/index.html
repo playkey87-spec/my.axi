@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -325,6 +326,41 @@
     .toggle.on { background: #397b59; }
     .toggle.on span { transform: translateX(16px); background: white; }
     .model-save { margin-top: 13px; display: flex; justify-content: flex-end; }
+
+    /* Промокоды */
+    .promo-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 0 16px;
+    }
+    .promo-form-grid .field { min-width: 0; }
+    .promo-field-wide { grid-column: 1 / -1; }
+    .promo-active-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 12px 13px;
+      margin-top: 8px;
+      background: #0b0b0b;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .promo-active-text strong { display: block; font-size: 11px; }
+    .promo-active-text span { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .promo-active-row input { width: 17px; height: 17px; accent-color: #70d6a0; }
+    .promo-form-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-top: 17px;
+    }
+    .promo-discount { font-weight: 700; color: #eee; }
+    .promo-usage { white-space: nowrap; }
+    .promo-code { font-family: ui-monospace, monospace; font-weight: 700; color: #eee; }
+    .promo-help { color: var(--muted); font-size: 10px; line-height: 1.6; margin-top: 10px; }
+
     .toast {
       position: fixed; right: 22px; bottom: 22px; z-index: 20;
       background: #1c1c1c; border: 1px solid #3a3a3a;
@@ -343,8 +379,8 @@
     @media (max-width: 700px) {
       .sidebar { width: 100%; height: auto; inset: auto 0 0 0; top: auto; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--border); background: #101010f5; backdrop-filter: blur(15px); }
       .sidebar .brand, .sidebar .nav-label, .sidebar-bottom { display: none; }
-      .nav { display: flex; justify-content: space-around; gap: 2px; }
-      .nav button { flex: 1; justify-content: center; flex-direction: column; gap: 4px; padding: 8px 3px; font-size: 9px; }
+      .nav { display: flex; justify-content: space-around; gap: 2px; overflow-x: auto; }
+      .nav button { flex: 1; min-width: 55px; justify-content: center; flex-direction: column; gap: 4px; padding: 8px 3px; font-size: 9px; }
       .nav-icon { font-size: 16px; }
       .main { margin-left: 0; padding-bottom: 70px; }
       .topbar { height: 57px; padding: 0 15px; }
@@ -358,7 +394,10 @@
       .toolbar { width: 100%; }
       .search { min-width: 0; flex: 1; width: 100%; }
       .model-settings { grid-template-columns: 1fr 1fr; }
+      .promo-form-grid { grid-template-columns: 1fr; }
+      .promo-field-wide { grid-column: auto; }
       .time-label { display: none; }
+      .page-heading { flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -407,6 +446,7 @@
         <button data-page="refunds"><span class="nav-icon">↶</span>Возвраты</button>
         <button data-page="users"><span class="nav-icon">♙</span>Пользователи</button>
         <button data-page="models"><span class="nav-icon">◇</span>Модели</button>
+        <button data-page="promos"><span class="nav-icon">％</span>Промокоды</button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -543,14 +583,122 @@
               <h1>AI-модели</h1>
               <p>Настройки доступности моделей и дневных лимитов.</p>
             </div>
-            <button class="primary-btn" id="saveAllModelsButton">
-              Сохранить все настройки
-            </button>
+            <button class="primary-btn" id="saveAllModelsButton">Сохранить все настройки</button>
           </div>
           <div class="notice">
             Изменения сохраняются на сервере. Здесь доступны модели из таблицы маршрутизации Axunor. Настройки провайдеров и их секретные ключи в браузер не передаются.
           </div>
           <div id="modelsList" class="model-grid"><div class="loading">Загрузка моделей...</div></div>
+        </section>
+
+        <!-- Раздел промокодов -->
+        <section class="section" id="page-promos">
+          <div class="page-heading">
+            <div>
+              <h1>Промокоды</h1>
+              <p>Создание, редактирование и управление скидками Premium.</p>
+            </div>
+            <button class="secondary-btn" id="newPromoButton">＋ Новый промокод</button>
+          </div>
+
+          <div class="notice">
+            <strong>Управление скидками.</strong>
+            Промокоды применяются при покупке Premium через Telegram-бота. Изменения сохраняются на сервере. Количество использований контролируется сервером.
+          </div>
+
+          <div class="panel" id="promoFormPanel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title" id="promoFormTitle">Создать промокод</div>
+                <div class="panel-subtitle">Укажите код, размер скидки и ограничения.</div>
+              </div>
+              <button class="secondary-btn small-btn" id="cancelPromoButton">Сбросить</button>
+            </div>
+            <div class="panel-body">
+              <form id="promoForm">
+                <input type="hidden" id="promoId">
+
+                <div class="promo-form-grid">
+                  <div class="field">
+                    <label for="promoCode">Название промокода</label>
+                    <input
+                      id="promoCode"
+                      type="text"
+                      maxlength="32"
+                      minlength="3"
+                      autocomplete="off"
+                      placeholder="Например AXUNOR20"
+                      required
+                    >
+                  </div>
+
+                  <div class="field">
+                    <label for="promoDiscountType">Тип скидки</label>
+                    <select id="promoDiscountType">
+                      <option value="percent">Процентная скидка (%)</option>
+                      <option value="fixed">Фиксированная скидка (Stars)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="promoDiscountValue">Размер скидки</label>
+                    <input
+                      id="promoDiscountValue"
+                      type="number"
+                      min="1"
+                      max="99"
+                      step="1"
+                      value="10"
+                      required
+                    >
+                  </div>
+
+                  <div class="field">
+                    <label for="promoMaxUses">Максимальное количество использований</label>
+                    <input
+                      id="promoMaxUses"
+                      type="number"
+                      min="1"
+                      max="10000000"
+                      step="1"
+                      placeholder="Без ограничения"
+                    >
+                  </div>
+                </div>
+
+                <div class="promo-active-row">
+                  <div class="promo-active-text">
+                    <strong>Промокод активен</strong>
+                    <span>Если отключить, пользователи не смогут применить этот промокод.</span>
+                  </div>
+                  <input id="promoActive" type="checkbox" checked>
+                </div>
+
+                <div class="promo-help">
+                  Для процентной скидки укажите число от 1 до 99. Для фиксированной скидки укажите количество Stars. Максимальная скидка ограничивается так, чтобы стоимость Premium не становилась нулевой.
+                  Оставьте лимит использований пустым, если он не нужен.
+                </div>
+
+                <div class="promo-form-actions">
+                  <button type="button" class="secondary-btn" id="resetPromoButton">Очистить форму</button>
+                  <button type="submit" class="primary-btn" id="savePromoButton">Создать промокод</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Список промокодов</div>
+                <div class="panel-subtitle">Текущее состояние и статистика использования.</div>
+              </div>
+              <button class="secondary-btn small-btn" id="refreshPromosButton">↻ Обновить список</button>
+            </div>
+            <div id="promosTable" class="table-wrap">
+              <div class="loading">Загрузка промокодов...</div>
+            </div>
+          </div>
         </section>
       </div>
     </main>
@@ -581,8 +729,10 @@
         users: [],
         refunds: [],
         models: [],
+        promos: [],
         stats: null,
-        busy: false
+        busy: false,
+        promoBusy: false
       };
 
       const pageNames = {
@@ -590,7 +740,8 @@
         orders: "Платежи",
         refunds: "Возвраты",
         users: "Пользователи",
-        models: "Модели"
+        models: "Модели",
+        promos: "Промокоды"
       };
 
       function escapeHTML(value) {
@@ -661,6 +812,25 @@
 
       function friendlyError(error) {
         const raw = error?.message || String(error || "Неизвестная ошибка");
+
+        const known = {
+          promo_code_already_exists: "Такой промокод уже существует.",
+          invalid_promo_code: "Недопустимое название промокода.",
+          invalid_discount_type: "Недопустимый тип скидки.",
+          invalid_discount_value: "Недопустимый размер скидки.",
+          invalid_max_uses: "Недопустимый лимит использований.",
+          max_uses_below_current_usage: "Новый лимит меньше уже использованного количества.",
+          promo_not_found: "Промокод не найден.",
+          promo_has_active_reservations: "Промокод сейчас зарезервирован для незавершённых покупок. Попробуйте позже.",
+          promo_save_failed: "Не удалось сохранить промокод.",
+          promo_delete_failed: "Не удалось удалить промокод.",
+          promos_unavailable: "Не удалось получить список промокодов.",
+          invalid_promo_settings: "Проверьте настройки промокода.",
+          invalid_promo_id: "Некорректный ID промокода.",
+          admin_access_required: "Нет прав администратора."
+        };
+
+        if (known[raw]) return known[raw];
         if (/invalid login credentials/i.test(raw)) return "Неверная почта или пароль.";
         if (/email not confirmed/i.test(raw)) return "Почта аккаунта не подтверждена.";
         if (/failed to fetch|networkerror/i.test(raw)) return "Не удалось подключиться к серверу. Проверьте интернет.";
@@ -731,7 +901,10 @@
             const result = await api("models");
             state.models = Array.isArray(result.models) ? result.models : [];
             renderModels();
+          } else if (page === "promos") {
+            await loadPromos();
           }
+
           $("lastUpdated").textContent = "Обновлено: " + new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"});
         } catch (error) {
           showToast(friendlyError(error), true);
@@ -740,7 +913,8 @@
             orders: "ordersTable",
             refunds: "refundsTable",
             users: "usersTable",
-            models: "modelsList"
+            models: "modelsList",
+            promos: "promosTable"
           }[page];
           if (target && $(target).querySelector(".loading")) {
             $(target).innerHTML = `<div class="empty"><strong>Не удалось загрузить данные</strong>${escapeHTML(friendlyError(error))}</div>`;
@@ -880,6 +1054,213 @@
           </div>`).join("") : `<div class="empty"><strong>Модели не найдены</strong>Сервер пока не вернул список моделей.</div>`;
       }
 
+      // Работа с промокодами
+
+      async function loadPromos() {
+        const result = await api("promo_list");
+        state.promos = Array.isArray(result.promos) ? result.promos : [];
+        renderPromos();
+      }
+
+      function promoDiscountLabel(promo) {
+        const value = number(promo.discount_value);
+        return promo.discount_type === "percent"
+          ? `${value}%`
+          : `${value} ★`;
+      }
+
+      function promoUsageLabel(promo) {
+        const used = Number(promo.used_count) || 0;
+        const reserved = Number(promo.reserved_count) || 0;
+
+        if (promo.max_uses === null || promo.max_uses === undefined) {
+          return `${number(used)} использ.`;
+        }
+
+        return `${number(used)} / ${number(promo.max_uses)}`;
+      }
+
+      function renderPromos() {
+        const rows = state.promos;
+
+        $("promosTable").innerHTML = rows.length ? `
+          <table>
+            <thead>
+              <tr>
+                <th>ПРОМОКОД</th>
+                <th>СКИДКА</th>
+                <th>ИСПОЛЬЗОВАНИЯ</th>
+                <th>РЕЗЕРВЫ</th>
+                <th>СОСТОЯНИЕ</th>
+                <th>СОЗДАН</th>
+                <th>ДЕЙСТВИЯ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(p => `
+                <tr>
+                  <td><span class="promo-code">${escapeHTML(p.code)}</span></td>
+                  <td><span class="promo-discount">${escapeHTML(promoDiscountLabel(p))}</span></td>
+                  <td class="promo-usage">${escapeHTML(promoUsageLabel(p))}</td>
+                  <td>${number(p.reserved_count || 0)}</td>
+                  <td>
+                    <span class="status ${p.active ? "active" : "failed"}">
+                      ${p.active ? "Активен" : "Отключён"}
+                    </span>
+                  </td>
+                  <td>${date(p.created_at)}</td>
+                  <td>
+                    <div class="actions">
+                      <button class="secondary-btn small-btn" data-edit-promo="${escapeHTML(p.id)}">Изменить</button>
+                      <button class="danger-btn small-btn" data-delete-promo="${escapeHTML(p.id)}">Удалить</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        ` : `
+          <div class="empty">
+            <strong>Промокодов пока нет</strong>
+            Создайте первый промокод с помощью формы выше.
+          </div>
+        `;
+      }
+
+      function resetPromoForm() {
+        $("promoForm").reset();
+        $("promoId").value = "";
+        $("promoCode").value = "";
+        $("promoDiscountType").value = "percent";
+        $("promoDiscountValue").value = "10";
+        $("promoDiscountValue").max = "99";
+        $("promoMaxUses").value = "";
+        $("promoActive").checked = true;
+        $("promoFormTitle").textContent = "Создать промокод";
+        $("savePromoButton").textContent = "Создать промокод";
+      }
+
+      function editPromo(id) {
+        const promo = state.promos.find(p => String(p.id) === String(id));
+        if (!promo) {
+          showToast("Промокод не найден.", true);
+          return;
+        }
+
+        $("promoId").value = promo.id;
+        $("promoCode").value = promo.code;
+        $("promoDiscountType").value = promo.discount_type;
+        $("promoDiscountValue").value = promo.discount_value;
+        $("promoDiscountValue").max = promo.discount_type === "percent" ? "99" : "98";
+        $("promoMaxUses").value = promo.max_uses ?? "";
+        $("promoActive").checked = Boolean(promo.active);
+
+        $("promoFormTitle").textContent = "Редактировать промокод";
+        $("savePromoButton").textContent = "Сохранить изменения";
+
+        $("promoFormPanel").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+
+      async function savePromo(event) {
+        event.preventDefault();
+
+        if (state.promoBusy) return;
+
+        const id = $("promoId").value.trim();
+        const code = $("promoCode").value.trim().toUpperCase();
+        const discountType = $("promoDiscountType").value;
+        const discountValue = Number($("promoDiscountValue").value);
+        const maxUsesRaw = $("promoMaxUses").value.trim();
+        const maxUses = maxUsesRaw === "" ? null : Number(maxUsesRaw);
+        const active = $("promoActive").checked;
+
+        if (!/^[A-Z0-9_-]{3,32}$/.test(code)) {
+          showToast("Название должно содержать 3–32 символа: латинские буквы, цифры, дефис или подчёркивание.", true);
+          return;
+        }
+
+        const maxDiscount = discountType === "percent" ? 99 : 98;
+
+        if (
+          !Number.isInteger(discountValue) ||
+          discountValue < 1 ||
+          discountValue > maxDiscount
+        ) {
+          showToast(`Размер скидки должен быть целым числом от 1 до ${maxDiscount}.`, true);
+          return;
+        }
+
+        if (
+          maxUses !== null &&
+          (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000000)
+        ) {
+          showToast("Лимит использований должен быть целым числом от 1 до 10000000.", true);
+          return;
+        }
+
+        const button = $("savePromoButton");
+        state.promoBusy = true;
+        button.disabled = true;
+        button.textContent = "Сохранение...";
+
+        try {
+          await api("promo_upsert", {
+            id: id || null,
+            code,
+            discount_type: discountType,
+            discount_value: discountValue,
+            max_uses: maxUses,
+            active
+          });
+
+          showToast(id ? "Настройки промокода обновлены." : "Промокод создан.");
+          resetPromoForm();
+          await loadPromos();
+        } catch (error) {
+          showToast("Не удалось сохранить промокод: " + friendlyError(error), true);
+        } finally {
+          state.promoBusy = false;
+          button.disabled = false;
+          button.textContent = $("promoId").value
+            ? "Сохранить изменения"
+            : "Создать промокод";
+        }
+      }
+
+      async function deletePromo(id) {
+        if (state.promoBusy) return;
+
+        const promo = state.promos.find(p => String(p.id) === String(id));
+        if (!promo) return;
+
+        const confirmed = confirm(
+          `Удалить промокод ${promo.code}?\n\n` +
+          "Это действие нельзя отменить. Если промокод зарезервирован для незавершённой покупки, сервер не позволит удалить его."
+        );
+
+        if (!confirmed) return;
+
+        state.promoBusy = true;
+
+        try {
+          await api("promo_delete", { id });
+          showToast("Промокод удалён.");
+
+          if ($("promoId").value === String(id)) {
+            resetPromoForm();
+          }
+
+          await loadPromos();
+        } catch (error) {
+          showToast("Не удалось удалить промокод: " + friendlyError(error), true);
+        } finally {
+          state.promoBusy = false;
+        }
+      }
+
       function navigate(page) {
         if (!pageNames[page]) return;
         state.page = page;
@@ -927,6 +1308,12 @@
       }
 
       async function saveModel(index) {
+        const bulkButton = $("saveAllModelsButton");
+        if (bulkButton?.disabled) {
+          showToast("Дождитесь завершения массового сохранения.", true);
+          return;
+        }
+
         const model = state.models[index];
         if (!model) return;
         const requests = Number(document.querySelector(`[data-requests="${index}"]`).value);
@@ -963,7 +1350,6 @@
 
         const modelsToSave = [];
 
-        // Проверяем все значения до начала сохранения.
         for (let index = 0; index < state.models.length; index++) {
           const model = state.models[index];
           const requestsInput = document.querySelector(`[data-requests="${index}"]`);
@@ -1001,6 +1387,9 @@
         button.disabled = true;
         button.textContent = "Сохранение...";
 
+        const modelControls = document.querySelectorAll("[data-save-model], [data-toggle]");
+        modelControls.forEach(el => { el.disabled = true; });
+
         let saved = 0;
         const failed = [];
 
@@ -1032,9 +1421,7 @@
           } else {
             console.error("Ошибки сохранения моделей:", failed);
 
-            const failedNames = failed
-              .map(item => item.model)
-              .join(", ");
+            const failedNames = failed.map(item => item.model).join(", ");
 
             showToast(
               `Сохранено ${saved} из ${modelsToSave.length}. Не удалось сохранить: ${failedNames}`,
@@ -1044,6 +1431,7 @@
         } finally {
           button.disabled = false;
           button.textContent = "Сохранить все настройки";
+          modelControls.forEach(el => { el.disabled = false; });
         }
       }
 
@@ -1071,7 +1459,6 @@
 
       async function verifyAdminAndStart(user) {
         try {
-          // Проверяем доступ через реальный серверный API.
           await api("overview");
           showApp(user);
           navigate("overview");
@@ -1094,6 +1481,33 @@
 
       $("saveAllModelsButton").addEventListener("click", saveAllModels);
 
+      // Обработчики интерфейса промокодов
+      $("promoForm").addEventListener("submit", savePromo);
+
+      $("newPromoButton").addEventListener("click", () => {
+        resetPromoForm();
+        $("promoFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("promoCode").focus();
+      });
+
+      $("cancelPromoButton").addEventListener("click", resetPromoForm);
+      $("resetPromoButton").addEventListener("click", resetPromoForm);
+
+      $("refreshPromosButton").addEventListener("click", async () => {
+        if (state.promoBusy) return;
+        try {
+          await loadPromos();
+          showToast("Список промокодов обновлён.");
+        } catch (error) {
+          showToast(friendlyError(error), true);
+        }
+      });
+
+      $("promoDiscountType").addEventListener("change", () => {
+        $("promoDiscountValue").max =
+          $("promoDiscountType").value === "percent" ? "99" : "98";
+      });
+
       document.querySelectorAll(".nav button").forEach(button => {
         button.addEventListener("click", () => navigate(button.dataset.page));
       });
@@ -1106,21 +1520,36 @@
       $("usersSearch").addEventListener("input", renderUsers);
 
       document.addEventListener("click", event => {
-        const approve = event.target.closest("[data-approve]");
-        const reject = event.target.closest("[data-reject]");
-        const save = event.target.closest("[data-save-model]");
-        const toggle = event.target.closest("[data-toggle]");
+        const target = event.target.closest("button");
+        if (!target) return;
+
+        const approve = target.closest("[data-approve]");
+        const reject = target.closest("[data-reject]");
+        const save = target.closest("[data-save-model]");
+        const toggle = target.closest("[data-toggle]");
+        const editPromoButton = target.closest("[data-edit-promo]");
+        const deletePromoButton = target.closest("[data-delete-promo]");
 
         if (approve) approveRefund(approve.dataset.approve);
         if (reject) rejectRefund(reject.dataset.reject);
         if (save) saveModel(Number(save.dataset.saveModel));
 
         if (toggle) {
+          if ($("saveAllModelsButton").disabled) return;
+
           const index = Number(toggle.dataset.toggle);
           const model = state.models[index];
           if (!model) return;
           model.enabled = !model.enabled;
           toggle.classList.toggle("on", model.enabled);
+        }
+
+        if (editPromoButton) {
+          editPromo(editPromoButton.dataset.editPromo);
+        }
+
+        if (deletePromoButton) {
+          deletePromo(deletePromoButton.dataset.deletePromo);
         }
       });
 
