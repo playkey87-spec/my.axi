@@ -543,6 +543,9 @@
               <h1>AI-модели</h1>
               <p>Настройки доступности моделей и дневных лимитов.</p>
             </div>
+            <button class="primary-btn" id="saveAllModelsButton">
+              Сохранить все настройки
+            </button>
           </div>
           <div class="notice">
             Изменения сохраняются на сервере. Здесь доступны модели из таблицы маршрутизации Axunor. Настройки провайдеров и их секретные ключи в браузер не передаются.
@@ -949,6 +952,101 @@
         }
       }
 
+      async function saveAllModels() {
+        if (!state.models.length) {
+          showToast("Нет моделей для сохранения.", true);
+          return;
+        }
+
+        const button = $("saveAllModelsButton");
+        if (button.disabled) return;
+
+        const modelsToSave = [];
+
+        // Проверяем все значения до начала сохранения.
+        for (let index = 0; index < state.models.length; index++) {
+          const model = state.models[index];
+          const requestsInput = document.querySelector(`[data-requests="${index}"]`);
+          const budgetInput = document.querySelector(`[data-budget="${index}"]`);
+
+          if (!requestsInput || !budgetInput) {
+            showToast(`Не удалось прочитать настройки модели ${model.model}.`, true);
+            return;
+          }
+
+          const requests = Number(requestsInput.value);
+          const budget = Number(budgetInput.value);
+
+          if (
+            !Number.isInteger(requests) ||
+            requests < 1 ||
+            requests > 100000 ||
+            !Number.isInteger(budget) ||
+            budget < 1 ||
+            budget > 10000000
+          ) {
+            showToast(`Проверь лимиты модели ${model.model}.`, true);
+            return;
+          }
+
+          modelsToSave.push({
+            index,
+            model: model.model,
+            enabled: Boolean(model.enabled),
+            daily_requests: requests,
+            daily_budget: budget
+          });
+        }
+
+        button.disabled = true;
+        button.textContent = "Сохранение...";
+
+        let saved = 0;
+        const failed = [];
+
+        try {
+          for (const item of modelsToSave) {
+            try {
+              await api("model_update", {
+                model: item.model,
+                enabled: item.enabled,
+                daily_requests: item.daily_requests,
+                daily_budget: item.daily_budget
+              });
+
+              state.models[item.index].enabled = item.enabled;
+              state.models[item.index].daily_requests = item.daily_requests;
+              state.models[item.index].daily_budget = item.daily_budget;
+
+              saved++;
+            } catch (error) {
+              failed.push({
+                model: item.model,
+                error: friendlyError(error)
+              });
+            }
+          }
+
+          if (failed.length === 0) {
+            showToast(`Все настройки сохранены. Моделей: ${saved}.`);
+          } else {
+            console.error("Ошибки сохранения моделей:", failed);
+
+            const failedNames = failed
+              .map(item => item.model)
+              .join(", ");
+
+            showToast(
+              `Сохранено ${saved} из ${modelsToSave.length}. Не удалось сохранить: ${failedNames}`,
+              true
+            );
+          }
+        } finally {
+          button.disabled = false;
+          button.textContent = "Сохранить все настройки";
+        }
+      }
+
       $("loginForm").addEventListener("submit", async event => {
         event.preventDefault();
         $("loginError").textContent = "";
@@ -993,6 +1091,8 @@
       });
 
       $("refreshButton").addEventListener("click", () => loadPage());
+
+      $("saveAllModelsButton").addEventListener("click", saveAllModels);
 
       document.querySelectorAll(".nav button").forEach(button => {
         button.addEventListener("click", () => navigate(button.dataset.page));
