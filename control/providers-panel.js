@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -83,6 +84,22 @@
       color:var(--green);
       border-color:#28523b;
       background:#14251c;
+    }
+    .provider-delete {
+      border:1px solid #633333;
+      background:#281515;
+      color:#ff7777;
+      border-radius:7px;
+      padding:7px 10px;
+      font-size:10px;
+      cursor:pointer;
+    }
+    .provider-delete:hover {
+      background:#3a1b1b;
+    }
+    .provider-delete:disabled {
+      opacity:0.5;
+      cursor:not-allowed;
     }
     @media(max-width:700px) {
       .provider-form { grid-template-columns:1fr; }
@@ -358,6 +375,12 @@
               data-provider-edit="${id}">
               Изменить
             </button>
+
+            <button type="button"
+              class="provider-delete"
+              data-provider-delete="${id}">
+              Удалить
+            </button>
           </div>
         </div>`;
     }).join("");
@@ -463,9 +486,44 @@
     $("providerList").addEventListener("click", async event => {
       const edit = event.target.closest("[data-provider-edit]");
       const toggle = event.target.closest("[data-provider-toggle]");
+      const remove = event.target.closest("[data-provider-delete]");
 
       if (edit) {
         editProvider(edit.dataset.providerEdit);
+        return;
+      }
+
+      if (remove) {
+        const id = remove.dataset.providerDelete;
+        const provider = providers.find(p => String(p.id) === id);
+
+        if (!provider) return;
+
+        if (!confirm(
+          `Удалить провайдера «${provider.name}»? Это действие нельзя отменить.`
+        )) {
+          return;
+        }
+
+        remove.disabled = true;
+
+        try {
+          await api("provider_delete", {
+            id: provider.id
+          });
+
+          if (String(editingId) === String(provider.id)) {
+            resetForm();
+          }
+
+          notify("Провайдер удалён.");
+          await loadProviders();
+
+        } catch (error) {
+          notify(error.message, true);
+          remove.disabled = false;
+        }
+
         return;
       }
 
