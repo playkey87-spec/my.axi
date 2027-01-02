@@ -891,17 +891,11 @@
 
         card.dataset.axiModelDecorated = "true";
 
-        const oldHealth = card.querySelector(
-          ".axi-model-health"
-        );
-
-        if (oldHealth) oldHealth.remove();
-
-        const oldActions = card.querySelector(
-          ".axi-model-actions"
-        );
-
-        if (oldActions) oldActions.remove();
+        // Удаляем все старые статусы, ошибки и кнопки.
+        // Это предотвращает накопление повторяющихся элементов.
+        card.querySelectorAll(
+          ".axi-model-health, .model-health-error, .axi-model-actions"
+        ).forEach(node => node.remove());
 
         const good = model?.last_check_ok === true;
         const bad = model?.last_check_ok === false;
@@ -971,7 +965,21 @@
       fragment.appendChild(group);
     });
 
+    // Отключаем наблюдатель перед собственной перерисовкой.
+    // Иначе replaceChildren вызывает новый refreshModels().
+    if (modelObserver) {
+      modelObserver.disconnect();
+    }
+
     container.replaceChildren(fragment);
+
+    // Возвращаем наблюдатель после перерисовки.
+    if (modelObserver) {
+      modelObserver.observe(container, {
+        childList: true,
+        subtree: false
+      });
+    }
   }
 
   async function checkModel(modelName, button) {
@@ -1041,7 +1049,7 @@
     });
   }
 
-  // Refresh model status when the Models tab is opened.
+  // Обновление статусов при открытии вкладки «Модели».
   document.querySelectorAll(".nav button").forEach(
     button => {
       if (button.dataset.page !== "models") return;
@@ -1052,7 +1060,7 @@
     }
   );
 
-  // Refresh model list after a provider check or provider deletion.
+  // Проверка состояния авторизации.
   supabase.auth.getSession().then(
     ({ data, error }) => {
       if (error) {
